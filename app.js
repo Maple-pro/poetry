@@ -27,7 +27,10 @@ function render(n=1){
  let words=q.value.trim().split(/\s+/).map(norm).filter(Boolean)
  items=data.filter(x=>(!fav||saved.includes(x.t))&&(!chosen[1]||chosen[1]===x.y)&&(!dyn.value||dyn.value===x.d)&&x.b.some(i=>match(books[i])&&(!book.value||books[i][2]===book.value))&&words.every(w=>x.key.includes(w))&&(!state.value||(state.selectedIndex===1?x.refs.length:state.selectedIndex===2?x.added:!x.b.some(i=>books[i][0]==='统编版'))))
  let score=x=>words.length?(words.some(w=>norm(x.t)===w)?-100:words.some(w=>norm(x.t).includes(w))?-50:0)+rank(x):rank(x)
- items.sort((a,b)=>score(a)-score(b))
+ if(book.value==='选修·中华传统文化专题研讨'&&!words.length){
+  const order=[500,501,502,503,504,505,506,507,508,509,510,511,512,513,207,470,209,514,515,516,517,518,519,229,520,521]
+  items.sort((a,b)=>order.indexOf(a.id+1)-order.indexOf(b.id+1))
+ }else items.sort((a,b)=>score(a)-score(b))
  let max=Math.ceil(items.length/18);page=Math.max(1,Math.min(n,max))
  $('#home').className=fav?'':'active';$('#fav').className=fav?'active':''
  $('#heading').textContent=fav?'我的收藏':words.length?'搜索结果':'诗文总览'
@@ -55,7 +58,7 @@ function openWork(x){remember();location.href=workURL(x)}
 function show(html){$('#detail').innerHTML=html;dlg.showModal();dlg.scrollTop=0}
 function info(){
  $('#readtools').innerHTML=''
- show('<h2>收录说明</h2><div id="about"><p>已编目 '+data.length+' 篇，每篇附原文或选段、字词注释和赏析。有用典或相关出处的篇目另设专栏，可用“含用典”筛选。“本次补录”列出之前缺正文的条目，部分只录课题相关段落。按教材选篇整理，包含课内、课外诵读、选修和推荐作品。未将背诵要求作为筛选条件。</p><p>目前为分批整理，尚未覆盖所有地区、版次及修订年份。统编版合并不同年份的目录，人教版（旧）指课标实验教材，人教大纲版参照 2004 年公布的六册目录。苏教版初中和部分选修仅收录部分目录。仅见旧版指本库尚未标注统编出处，不能据此判断删篇。</p><p>同作合并教材出处，正文采用一种通行本或选段，未对各册逐字校勘。阅读页可分别开关注释、用典、赏析，选择会在本机保留。部分古籍按课题编目，白话小说及现代作品不在本辑范围内。收藏保存在当前浏览器。</p><h3>目录参考</h3>'+sources.map(([t,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ↗</a>').join('')+'</div>')
+ show('<h2>收录说明</h2><div id="about"><p>已编目 '+data.length+' 篇，每篇附原文或选段、字词注释和赏析。有用典或相关出处的篇目另设专栏，可用“含用典”筛选。“本次补录”列出新收录及之前缺正文的条目，部分只录课题相关段落。按教材选篇整理，包含课内、课外诵读、选修和推荐作品。未将背诵要求作为筛选条件。</p><p>目前为分批整理，尚未覆盖所有地区、版次及修订年份。统编版合并不同年份的目录，人教版（旧）指课标实验教材，人教大纲版参照 2004 年公布的六册目录。苏教版初中和部分选修仅收录部分目录。仅见旧版指本库尚未标注统编出处，不能据此判断删篇。</p><p>同作合并教材出处，正文采用一种通行本或选段，未对各册逐字校勘。阅读页可分别开关注释、用典、赏析，选择会在本机保留。部分古籍按课题编目，白话小说及现代作品不在本辑范围内。收藏保存在当前浏览器。</p><h3>目录参考</h3>'+sources.map(([t,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ↗</a>').join('')+'</div>')
 }
 dyn.innerHTML='<option value="">全部朝代</option>'+unique(data.map(x=>x.d)).filter(Boolean).sort((a,b)=>'先秦两汉魏晋南北朝隋唐五代宋元明清近代'.indexOf(a)-'先秦两汉魏晋南北朝隋唐五代宋元明清近代'.indexOf(b)).map(d=>'<option>'+d+'</option>').join('')
 q.oninput=book.onchange=dyn.onchange=state.onchange=()=>render()
